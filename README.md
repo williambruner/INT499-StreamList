@@ -1,28 +1,31 @@
-# StreamList | INT499 Week 1
+# INT499 StreamList — Week 2
 
-React + Vite starter for the individual EZTechMovie StreamList application.
+Week 2 extends the working Week 1 StreamList application with a visible list and interactive item controls. Original navigation, styling, and component structure are retained.
 
-## Run it
-1. Open this folder in VS Code and open a terminal.
-2. Run `npm install` (requires internet access).
-3. Run `npm run dev` and open the local URL printed by Vite.
-4. Press **F12** in Chrome/Edge and open the **Console** tab.
-5. Enter a movie/show title and click **Add title**. Verify that `StreamList user input: ...` appears in the console.
-6. Click **Movies**, **Cart**, **About**, and **StreamList** to verify routing works without full reloads.
-7. To check a production build, run `npm run build`.
+## Getting started
 
-## Why these pages are blank
-Per the official INT499 guide, Movies and Cart are reserved for Week 4 and About for Week 5. Their routes exist now, but their content is intentionally empty.
+1. Open this folder in VS Code.
+2. In the VS Code terminal, run `npm install`.
+3. Run `npm run dev` and open the URL displayed by Vite.
 
-## Component structure
-- `App.jsx` navigation and routes
-- `components/NavBar.jsx` persistent responsive menu
-- `components/StreamForm.jsx` controlled input and `onAddTitle` callback prop
-- `pages/StreamList.jsx` main page and console logging handler
-- `pages/Placeholder.jsx` blank future pages
+## Week 2 features
+- Add a movie or show; the input is added to the list and logged to the browser console.
+- The form field clears on submission.
+- Edit and save a title, or cancel editing.
+- Mark titles complete / not complete.
+- Delete individual titles, or clear all with confirmation.
+- Filter All, To watch, and Completed.
+- Navigation remains StreamList, Movies, Cart, About. Remaining pages intentionally blank.
+- Lucide icon library (`lucide-react`); Google Fonts (`DM Sans`, `Outfit`).
 
-## GitHub / video
-Push this folder to a GitHub repository. Never upload `node_modules`; `.gitignore` excludes it. The assignment also requires you to record a 2–5 minute ScreenPal demo yourself and provide its link. This zip is not itself a video or a GitHub upload.
+## Demo sequence (2–5 minutes)
+1. Show the homepage and navigation.
+2. Add two titles; demonstrate that the text field clears and items appear below.
+3. Edit one title; mark it completed; filter by status.
+4. Delete a title, return to All, and show the count update.
+5. Briefly show VS Code components (`StreamList.jsx`, `StreamItem.jsx`, `StreamForm.jsx`) and mention `useState`.
 
-## Next steps
-Week 2 will add on-page listing, editing, deleting, completion, and more user events. Week 3 will add local persistence/APIs. Do not represent those as Week 1 features.
+## Notes
+- This week's list lives in React state and resets on refresh. **Saving to localStorage is a Week 3 requirement**.
+- Do not upload `node_modules`, `.env`, or `dist` to GitHub.
+- The app uses a Vite React plugin configuration to avoid the JSX `React is not defined` issue encountered during Week 1.

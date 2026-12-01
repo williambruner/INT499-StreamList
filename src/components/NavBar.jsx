@@ -1,4 +1,3 @@
-import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Clapperboard, ListVideo, ShoppingCart, CircleHelp } from 'lucide-react';
 

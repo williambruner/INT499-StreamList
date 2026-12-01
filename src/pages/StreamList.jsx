@@ -1,20 +1,49 @@
-import React from 'react';
-import { Film, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { Film, Sparkles, ListChecks, Trash2 } from 'lucide-react';
 import StreamForm from '../components/StreamForm.jsx';
+import StreamItem from '../components/StreamItem.jsx';
 
 export default function StreamList() {
+  // Week 2: React state manages list items and actions; persistence comes in Week 3.
+  const [items, setItems] = useState([]);
+  const [filter, setFilter] = useState('all');
+
   function handleAddTitle(title) {
-    // Week 1 requirement: user input must be sent to the browser console.
     console.log('StreamList user input:', title);
+    setItems((current) => [...current, { id: crypto.randomUUID(), title, completed: false }]);
   }
+  function handleToggle(id) {
+    setItems((current) => current.map((item) => item.id === id ? { ...item, completed: !item.completed } : item));
+  }
+  function handleEdit(id, newTitle) {
+    setItems((current) => current.map((item) => item.id === id ? { ...item, title: newTitle } : item));
+  }
+  function handleDelete(id) {
+    setItems((current) => current.filter((item) => item.id !== id));
+  }
+  const displayed = items.filter((item) => filter === 'all' || (filter === 'completed' ? item.completed : !item.completed));
+  const completedCount = items.filter((item) => item.completed).length;
 
   return (
     <section className="hero">
       <div className="eyebrow"><Sparkles size={15} aria-hidden="true"/> YOUR WATCHLIST, SIMPLIFIED</div>
       <h1>Never forget what you want to <span>watch next.</span></h1>
-      <p className="lead">Capture movies and shows you want to see. Your personal streaming companion starts here.</p>
-      <div className="form-panel"><div className="panel-heading"><Film size={21} aria-hidden="true"/><div><h2>Add to StreamList</h2><p>Start building your watchlist</p></div></div><StreamForm onAddTitle={handleAddTitle} /></div>
-      <div className="week-label"><strong>Week 1 foundation</strong><span>Navigation + React form + console output</span></div>
+      <p className="lead">Capture movies and shows you want to see. Organize your list and mark your favorites as watched.</p>
+      <div className="form-panel">
+        <div className="panel-heading"><Film size={21} aria-hidden="true"/><div><h2>Add to StreamList</h2><p>Start building your watchlist</p></div></div>
+        <StreamForm onAddTitle={handleAddTitle}/>
+      </div>
+      <div className="watch-panel" aria-label="Your streaming list">
+        <div className="watch-header">
+          <div><h2><ListChecks size={23} aria-hidden="true"/> My StreamList</h2><p>{items.length} title{items.length === 1 ? '' : 's'} · {completedCount} completed</p></div>
+          {items.length > 0 && <button className="clear-btn" type="button" onClick={() => {if (window.confirm('Remove all titles from your StreamList?')) setItems([]);}}><Trash2 size={16} aria-hidden="true"/> Clear all</button>}
+        </div>
+        <div className="filters" aria-label="Filter titles">
+          {[['all','All'],['active','To watch'],['completed','Completed']].map(([value,label]) => <button type="button" key={value} aria-pressed={filter===value} className={`filter-btn ${filter===value ? 'selected' : ''}`} onClick={() => setFilter(value)}>{label}</button>)}
+        </div>
+        {displayed.length ? <ul className="watch-list">{displayed.map((item) => <StreamItem key={item.id} item={item} onToggle={handleToggle} onEdit={handleEdit} onDelete={handleDelete}/>)}</ul> : <div className="empty-state">{items.length ? 'No titles match this filter.' : 'Your list is empty. Add a movie or show above to get started.'}</div>}
+      </div>
+      <div className="week-label"><strong>Week 2 interactive features</strong><span>Add · edit · complete · delete · filter</span></div>
     </section>
   );
 }
