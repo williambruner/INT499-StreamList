@@ -1,15 +1,39 @@
-import { useState } from 'react';
-import { Film, Sparkles, ListChecks, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Film, Sparkles, ListChecks, Trash2, Database } from 'lucide-react';
 import StreamForm from '../components/StreamForm.jsx';
 import StreamItem from '../components/StreamItem.jsx';
 
+const STORAGE_KEY = 'int499-streamlist-watchlist-v1';
+
+function readSavedWatchlist() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (!Array.isArray(stored)) return [];
+    return stored.filter((item) => item && typeof item.id === 'string' && typeof item.title === 'string')
+      .map((item) => ({ id: item.id, title: item.title, completed: Boolean(item.completed) }));
+  } catch (error) {
+    console.warn('Unable to restore watchlist:', error);
+    return [];
+  }
+}
+
 export default function StreamList() {
-  // Week 2: React state manages list items and actions; persistence comes in Week 3.
-  const [items, setItems] = useState([]);
+  // Week 3: restore once at startup, then persist every add/edit/toggle/delete/clear operation.
+  const [items, setItems] = useState(readSavedWatchlist);
   const [filter, setFilter] = useState('all');
+  const [storageError, setStorageError] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      setStorageError(false);
+    } catch (error) {
+      console.warn('Unable to persist watchlist:', error);
+      setStorageError(true);
+    }
+  }, [items]);
 
   function handleAddTitle(title) {
-    console.log('StreamList user input:', title);
     setItems((current) => [...current, { id: crypto.randomUUID(), title, completed: false }]);
   }
   function handleToggle(id) {
@@ -42,8 +66,9 @@ export default function StreamList() {
           {[['all','All'],['active','To watch'],['completed','Completed']].map(([value,label]) => <button type="button" key={value} aria-pressed={filter===value} className={`filter-btn ${filter===value ? 'selected' : ''}`} onClick={() => setFilter(value)}>{label}</button>)}
         </div>
         {displayed.length ? <ul className="watch-list">{displayed.map((item) => <StreamItem key={item.id} item={item} onToggle={handleToggle} onEdit={handleEdit} onDelete={handleDelete}/>)}</ul> : <div className="empty-state">{items.length ? 'No titles match this filter.' : 'Your list is empty. Add a movie or show above to get started.'}</div>}
+        <p className="persistence-note"><Database size={15} aria-hidden="true"/> {storageError ? 'Browser storage is unavailable. Changes may not survive a refresh.' : 'Your watchlist saves automatically on this device.'}</p>
       </div>
-      <div className="week-label"><strong>Week 2 interactive features</strong><span>Add · edit · complete · delete · filter</span></div>
+      <div className="week-label"><strong>Week 3 interactive features</strong><span>Add · edit · complete · delete · filter · persistent localStorage</span></div>
     </section>
   );
 }
