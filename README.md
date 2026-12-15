@@ -1,50 +1,49 @@
-# EZTechMovie — INT499 Week 3 Assignment 2, Part 1
+# INT499 StreamList — Week 3: LocalStorage and TMDB API
 
-This cart prototype preserves the Week 3 StreamList and TMDB Movies pages and adds `/subscriptions` and `/cart`. The application is a *classroom prototype*, not a real checkout service.
+This version is built directly on the working Week 2 React/Vite application. It keeps the same styling and navigation and adds Week 3 functionality.
 
-## Exact university catalog included
+## What changed
+- **StreamList (`/`)**: Add, edit, complete/undo, delete, filter, and clear movie titles. Every change automatically saves to browser `localStorage`; reload the page to confirm titles remain.
+- **Movies (`/movies`)**: Search TMDB's `/3/search/movie` endpoint and display movie posters, titles, release years, ratings, and descriptions. Displays helpful errors for missing API key, network failure, or no results.
+- **Cart and About**: Existing placeholders retained from Week 2. The cart is addressed in the separate Week 3 Assignment 2.
 
-The user-supplied UAGC `data.js` is preserved in `src/data/courseData.js` (unchanged). The small adapter in `src/data/Data.js` maps its `service`, `serviceInfo`, `price`, `img`, and numeric `id` fields to the UI catalog without altering the course's prices or descriptions. Products in the official data file are:
+## Setup (VS Code terminal)
+1. Install Node.js if needed. Open this folder in VS Code.
+2. Run `npm install`.
+3. Create `.env.local` next to `package.json` and put `VITE_TMDB_API_KEY=your_actual_v3_api_key` inside it. Get an API key from [TMDB API settings](https://www.themoviedb.org/settings/api). **Do not upload `.env.local` to GitHub.**
+4. Run `npm run dev` and open the local URL shown in the terminal.
 
-| Item | Price |
-| --- | ---: |
-| Basic Subscription | $4.99 |
-| Gold Subscription | $9.99 |
-| Premium Subscription | $12.99 |
-| Social Media Sharing Subscription | $2.99 |
-| EZ Tech T-Shirt | $25.99 |
-| EZ Techplosion | $25.99 |
-| EZ Techmerizing | $25.99 |
-| EZ Tech Case | $20.99 |
+## Suggested 2–5-minute ScreenPal demo
+1. On **StreamList**, add two titles, complete one, edit one, delete one, and show filtering.
+2. **Refresh the browser** and point out that the remaining titles and completion statuses persist.
+3. Select **Movies** in the navbar; search `Interstellar` and describe the returned TMDB poster/year/rating/overview. Search another title.
+4. Briefly show `src/pages/Movies.jsx` (the fetch call) and `src/pages/StreamList.jsx` (the localStorage state/effect).
+5. Mention the GitHub source link and that API credentials were excluded.
 
-The source file also includes an `amount` field. Its purpose is not specified in the supplied file; the app does **not** interpret it as a cart quantity. Each Add click adds one item. All subscription IDs (1–4) are limited to quantity 1 per plan; merchandise IDs (5–8) can have multiple quantities, up to 99 in this course demo. Attempting to add the same subscription twice displays a warning.
+## GitHub
+https://github.com/williambruner/INT499-StreamList
 
-## Run
+**Note:** This URL is the existing course repository; this ZIP does not upload itself. Commit the Week 3 files to GitHub before submission.
 
-```bash
-npm install
-npm run dev
-```
+## API/security note
+TMDB authorizes requests using a v3 key. Vite variables prefixed `VITE_` are included in client bundles, so this is a **classroom demonstration only**, not a way to hide private secrets. A production application should use an appropriate server-side proxy. `.env.local` and `.env` files are ignored by Git.
 
-Open the Vite localhost address. Optionally, for the existing Movies page, copy `.env.example` to `.env.local` and enter your TMDB v3 API key. **Do not upload `.env.local` or `node_modules` to GitHub.** The cart works without TMDB credentials.
+This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-## Demonstrate in your 2–5 minute ScreenPal video
 
-1. Navigate to **Subscriptions** and show the eight official items and prices.
-2. Add the Basic Subscription; attempt to add it again and show the warning (quantity stays 1).
-3. Add the EZ Tech T-Shirt twice. Open **Cart** and show quantity 2 and price calculation.
-4. Increase or decrease merchandise quantities; show updated order total and cart count in navigation.
-5. Refresh the page and confirm the cart, quantities, and totals persist through `localStorage`.
-6. Remove a line item, then use Clear cart to demonstrate deletion and the empty state.
-7. Briefly show `src/data/courseData.js`, `src/context/CartContext.jsx`, and your GitHub repository (without showing `.env.local`).
+## Week 4 — AI testing improvements
 
-## Files and responsibilities
+An AI-assisted code review of the Week 3 source led to two small improvements:
 
-- `src/data/courseData.js` — actual UAGC `Data.js` source (provided by student)
-- `src/data/Data.js` — application-friendly mapping; categories by ID
-- `src/context/CartContext.jsx` — cart state, duplicate-subscription warning, quantity rules, persistent localStorage
-- `src/pages/Subscriptions.jsx` — product catalog and add buttons
-- `src/pages/Cart.jsx` — cart detail, removal, quantity adjustments, totals
-- `src/styles.css` — layout and responsive styling
+1. **Cross-tab localStorage updates.** `StreamList.jsx` now listens for the browser `storage` event to re-read the watchlist when another tab changes it. The listener is removed on unmount. This synchronizes tabs of the same origin within one browser profile; it does **not** synchronize devices or upload to a server.
+2. **Accessible search feedback and stale-search handling.** `Movies.jsx` announces search progress and result counts via an accessible live region. It also checks if an old request was aborted before applying its parsed JSON response.
 
-Project is completed as an instructor-authorized individual capstone. The proposed production system would require server-side enforcement of product prices, authorization, and a payment provider. This prototype processes no payments.
+**Rejected for this assignment:** Rebuilding the movie-search application around a paid authentication backend and implementing OAuth sign-in. OAuth belongs in the Week 4 paper, but this prototype has no user accounts or login requirement. Also, `VITE_TMDB_API_KEY` is exposed to the client at runtime; hiding it in `.env.local` keeps it out of GitHub, not out of the browser. Production credential protection requires a server-side architecture.
+
+### Test changes
+
+- Open StreamList in two tabs. Add a title in tab A; confirm it appears in tab B without a refresh. Edit or delete in tab B; confirm tab A updates.
+- Search for a movie and verify poster/details remain correct. Test an unlikely search string for the no-results message, then disconnect network for a failure message. Use a screen reader to verify the status announcements.
+- Refresh and confirm changes persist. Run `npm run build` before committing.
+
+See `WEEK4_AI_REVIEW.md` for the proposed findings, decisions, and video outline.

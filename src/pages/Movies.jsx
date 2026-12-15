@@ -40,9 +40,10 @@ export default function Movies() {
       const response = await fetch(url, { signal: controller.signal });
       if (!response.ok) throw new Error(`TMDB request failed (HTTP ${response.status}). Check the key or try again.`);
       const data = await response.json();
+      if (controller.signal.aborted) return;
       setResults(Array.isArray(data.results) ? data.results : []);
     } catch (err) {
-      if (err.name !== 'AbortError') setError(err.message || 'Movie lookup failed.');
+      if (err.name !== 'AbortError' && !controller.signal.aborted) setError(err.message || 'Movie lookup failed.');
     } finally {
       if (controllerRef.current === controller) setLoading(false);
     }
@@ -63,6 +64,7 @@ export default function Movies() {
           <p className="hint">Movie results are requested live from TMDB when you search. Your personal watchlist is saved locally on the StreamList page.</p>
         </form>
       </div>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{loading ? 'Searching for movies' : error ? 'Movie search failed' : searched ? `${results.length} movie results found` : ''}</div>
       {error && <div className="api-message api-error" role="alert"><AlertCircle size={18}/>{error}</div>}
       {!error && searched && !loading && results.length === 0 && <div className="api-message">No matching movies found. Try a different title.</div>}
       {loading && <div className="api-message" role="status">Searching for movies…</div>}
