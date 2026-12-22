@@ -47,3 +47,10 @@ An AI-assisted code review of the Week 3 source led to two small improvements:
 - Refresh and confirm changes persist. Run `npm run build` before committing.
 
 See `WEEK4_AI_REVIEW.md` for the proposed findings, decisions, and video outline.
+
+
+## Week 5 PWA features
+- Desktop-installable manifest (`public/manifest.webmanifest`) and generated app icons.
+- Versioned service worker with same-origin app-shell caching and network-first navigation fallback.
+- PWA registration during built production preview, not Vite's development mode.
+- See `WEEK5_PWA_TESTS.md` for validation steps and accurate feature limitations.
