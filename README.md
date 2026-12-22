@@ -1,56 +1,32 @@
-# INT499 StreamList — Week 3: LocalStorage and TMDB API
+# EZTechMovie — INT499 Week 5 Final Security & Checkout Prototype
 
-This version is built directly on the working Week 2 React/Vite application. It keeps the same styling and navigation and adds Week 3 functionality.
+This extends **the user's Week 3 EZTechMovie shopping cart**. It retains subscription restrictions, product catalog, quantity controls, watchlist, and TMDB search. New: login gate, server-verified Google ID login (when configured), demo-only login, checkout route, formatted test card entry, and masked test-card localStorage.
 
-## What changed
-- **StreamList (`/`)**: Add, edit, complete/undo, delete, filter, and clear movie titles. Every change automatically saves to browser `localStorage`; reload the page to confirm titles remain.
-- **Movies (`/movies`)**: Search TMDB's `/3/search/movie` endpoint and display movie posters, titles, release years, ratings, and descriptions. Displays helpful errors for missing API key, network failure, or no results.
-- **Cart and About**: Existing placeholders retained from Week 2. The cart is addressed in the separate Week 3 Assignment 2.
+## Run the project
 
-## Setup (VS Code terminal)
-1. Install Node.js if needed. Open this folder in VS Code.
+1. Extract the ZIP and open the folder in VS Code.
 2. Run `npm install`.
-3. Create `.env.local` next to `package.json` and put `VITE_TMDB_API_KEY=your_actual_v3_api_key` inside it. Get an API key from [TMDB API settings](https://www.themoviedb.org/settings/api). **Do not upload `.env.local` to GitHub.**
-4. Run `npm run dev` and open the local URL shown in the terminal.
+3. Copy `.env.example` to `.env`, set `DEMO_MODE=true` for the classroom video. Leave `GOOGLE_CLIENT_ID` blank until registering a Google OAuth web client ID. Put your existing TMDB key into `VITE_TMDB_API_KEY` (if you want to demonstrate movie search).
+4. Run `npm run dev:all` in one terminal. (Alternatively run `npm run server` and `npm run dev` in separate terminals.)
+5. Visit **http://localhost:5173**. If you try `/cart` while logged out, you will be redirected to `/login`. Choose the clearly labeled **Enter test application** button for the classroom demonstration.
 
-## Suggested 2–5-minute ScreenPal demo
-1. On **StreamList**, add two titles, complete one, edit one, delete one, and show filtering.
-2. **Refresh the browser** and point out that the remaining titles and completion statuses persist.
-3. Select **Movies** in the navbar; search `Interstellar` and describe the returned TMDB poster/year/rating/overview. Search another title.
-4. Briefly show `src/pages/Movies.jsx` (the fetch call) and `src/pages/StreamList.jsx` (the localStorage state/effect).
-5. Mention the GitHub source link and that API credentials were excluded.
+## Enable real Google sign-in
 
-## GitHub
-https://github.com/williambruner/INT499-StreamList
+Create a Google Cloud **OAuth client ID**, application type **Web application**. Add `http://localhost:5173` (and if needed `http://127.0.0.1:5173`) to **Authorized JavaScript origins**. Add the client ID (not a client secret) to `GOOGLE_CLIENT_ID` in `.env`, then restart the server and Vite. The front-end loads the official Google Identity Services button; the Express backend verifies the ID token signature, audience, and issuer with `google-auth-library` and requires a verified email before it creates a server session and sends an HttpOnly session cookie. Do NOT commit secrets or the `.env` file. This is a classroom implementation, not a production identity platform.
 
-**Note:** This URL is the existing course repository; this ZIP does not upload itself. Commit the Week 3 files to GitHub before submission.
+## Video demonstration (around 2–4 minutes)
 
-## API/security note
-TMDB authorizes requests using a v3 key. Vite variables prefixed `VITE_` are included in client bundles, so this is a **classroom demonstration only**, not a way to hide private secrets. A production application should use an appropriate server-side proxy. `.env.local` and `.env` files are ignored by Git.
+1. While signed out, attempt to navigate to `/cart`; show that login is required.
+2. Click **Enter test application** (explicitly state this is the demo alternative, *not* Google sign-in). If configured, optionally demonstrate real Google sign-in instead.
+3. Open Subscriptions; add a subscription and merchandise. Try adding the same subscription again and show the warning.
+4. Open Cart; modify merchandise quantity and show the total; click **Proceed to checkout**.
+5. Enter **4242 4242 4242 4242**, an expiration in the future, a made-up name, and test CVV `123`. Save the method. Show the masked record and optional simulated order.
+6. Sign out and show the application is gated again.
 
-This product uses the TMDB API but is not endorsed or certified by TMDB.
+## Security note — important for the assignment
 
+The assignment asks students to save credit-card information in localStorage. Saving **raw PAN/CVV** there would be inappropriate for any real application. This course demonstration **accepts only well-known dummy/test PANs**, formats input in four-digit groups, and stores **only cardholder label, brand, expiration, and last four digits** in localStorage. It never stores full PAN or CVV. No payments are processed. A real checkout would use a PCI-compliant, tokenized hosted provider; backend authorization, CSRF protections, hardened sessions, rate limits, and a security review would be needed before deployment.
 
-## Week 4 — AI testing improvements
+## Submit to GitHub
 
-An AI-assisted code review of the Week 3 source led to two small improvements:
-
-1. **Cross-tab localStorage updates.** `StreamList.jsx` now listens for the browser `storage` event to re-read the watchlist when another tab changes it. The listener is removed on unmount. This synchronizes tabs of the same origin within one browser profile; it does **not** synchronize devices or upload to a server.
-2. **Accessible search feedback and stale-search handling.** `Movies.jsx` announces search progress and result counts via an accessible live region. It also checks if an old request was aborted before applying its parsed JSON response.
-
-**Rejected for this assignment:** Rebuilding the movie-search application around a paid authentication backend and implementing OAuth sign-in. OAuth belongs in the Week 4 paper, but this prototype has no user accounts or login requirement. Also, `VITE_TMDB_API_KEY` is exposed to the client at runtime; hiding it in `.env.local` keeps it out of GitHub, not out of the browser. Production credential protection requires a server-side architecture.
-
-### Test changes
-
-- Open StreamList in two tabs. Add a title in tab A; confirm it appears in tab B without a refresh. Edit or delete in tab B; confirm tab A updates.
-- Search for a movie and verify poster/details remain correct. Test an unlikely search string for the no-results message, then disconnect network for a failure message. Use a screen reader to verify the status announcements.
-- Refresh and confirm changes persist. Run `npm run build` before committing.
-
-See `WEEK4_AI_REVIEW.md` for the proposed findings, decisions, and video outline.
-
-
-## Week 5 PWA features
-- Desktop-installable manifest (`public/manifest.webmanifest`) and generated app icons.
-- Versioned service worker with same-origin app-shell caching and network-first navigation fallback.
-- PWA registration during built production preview, not Vite's development mode.
-- See `WEEK5_PWA_TESTS.md` for validation steps and accurate feature limitations.
+Commit the source files, including `server/`, `src/`, `package.json`, and `package-lock.json` if generated. Do **not** upload `.env`, `.env.local`, `dist/`, or `node_modules/`. **This is the EZTechMovie cart repository**, not your separate StreamList PWA repository.

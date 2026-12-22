@@ -1,0 +1,16 @@
+# Week 5 acceptance checks
+- [ ] `npm install` finishes and `npm run build` passes
+- [ ] Without a session, `/`, `/cart`, `/checkout` all redirect to `/login`
+- [ ] Demo mode visibly identifies itself as a test login
+- [ ] If configured, Google sign-in succeeds via server-verified ID token
+- [ ] After login, subscription catalog is available
+- [ ] Duplicate subscription selection produces a warning
+- [ ] Merchandise quantity can be increased/decreased
+- [ ] Cart total reflects quantity updates
+- [ ] Checkout navigates to the credit-card component
+- [ ] Input formats as `4242 4242 4242 4242`
+- [ ] Non-demo numbers are rejected; real card information must not be entered
+- [ ] Sample test card, future expiration and test CVV save successfully
+- [ ] Inspect localStorage: only masked description, never card number or CVV
+- [ ] The simulated order clears the cart but creates no charge
+- [ ] Sign out returns to login gate

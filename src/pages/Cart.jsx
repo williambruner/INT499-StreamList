@@ -18,6 +18,6 @@ export default function Cart() {
         <button className="remove-item" title={`Remove ${item.name}`} aria-label={`Remove ${item.name}`} onClick={()=>remove(item.id)}><Trash2 size={18}/></button></article>)}
       <button className="clear-cart" onClick={clear}><XCircle size={17}/> Clear cart</button></section>
       <aside className="cart-summary"><h2>Order summary</h2><div><span>Items ({count})</span><strong>${total.toFixed(2)}</strong></div><div className="summary-total"><span>Total</span><strong>${total.toFixed(2)}</strong></div>
-      <p>No checkout or actual payment is processed in this classroom prototype.</p></aside></div>}
+      <p>Educational checkout: no actual payment is processed.</p><Link className="shop-action" to="/checkout">Proceed to checkout <ArrowRight size={17}/></Link></aside></div>}
   </div>;
 }

@@ -25,29 +25,13 @@ export default function StreamList() {
 
   useEffect(() => {
     try {
-      const serialized = JSON.stringify(items);
-      // Skip unchanged writes to prevent cross-tab storage event loops.
-      if (localStorage.getItem(STORAGE_KEY) !== serialized) {
-        localStorage.setItem(STORAGE_KEY, serialized);
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
       setStorageError(false);
     } catch (error) {
       console.warn('Unable to persist watchlist:', error);
       setStorageError(true);
     }
   }, [items]);
-
-  // AI review improvement: keep open tabs consistent when this browser profile
-  // updates its watchlist in another tab. The storage event fires in OTHER tabs.
-  useEffect(() => {
-    function handleStorage(event) {
-      if (event.key === STORAGE_KEY) {
-        setItems(readSavedWatchlist());
-      }
-    }
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
 
   function handleAddTitle(title) {
     setItems((current) => [...current, { id: crypto.randomUUID(), title, completed: false }]);
@@ -84,7 +68,7 @@ export default function StreamList() {
         {displayed.length ? <ul className="watch-list">{displayed.map((item) => <StreamItem key={item.id} item={item} onToggle={handleToggle} onEdit={handleEdit} onDelete={handleDelete}/>)}</ul> : <div className="empty-state">{items.length ? 'No titles match this filter.' : 'Your list is empty. Add a movie or show above to get started.'}</div>}
         <p className="persistence-note"><Database size={15} aria-hidden="true"/> {storageError ? 'Browser storage is unavailable. Changes may not survive a refresh.' : 'Your watchlist saves automatically on this device.'}</p>
       </div>
-      <div className="week-label"><strong>Week 4 AI-reviewed features</strong><span>Add · edit · complete · delete · filter · persistent localStorage · cross-tab updates</span></div>
+      <div className="week-label"><strong>Week 3 interactive features</strong><span>Add · edit · complete · delete · filter · persistent localStorage</span></div>
     </section>
   );
 }
